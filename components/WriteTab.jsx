@@ -4,14 +4,11 @@
 import { useState } from "react";
 
 const MOODS = ["forest", "ocean", "mountain", "other"];
-const AMBIENCE = ["😊 Happy", "😔 Sad", "😰 Anxious", "😌 Calm", "😤 Angry", "😐 Neutral"];
 const WORD_GOAL = 200;
 
 export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishError, publishSuccess }) {
-  const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [mood, setMood] = useState("");
-  const [tags, setTags] = useState("");
   const [published, setPublished] = useState(false);
 
   const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
@@ -20,23 +17,13 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
   const handlePublish = () => {
     if (!content.trim()) return;
     onPublish({
-      // title: title || "Untitled Entry",
       text: content,
       ambience: mood.split(" ")[1]?.toLowerCase() || "",
-      // mood: mood.split(" ")[1]?.toLowerCase() || "",
-      // tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
     });
-    setTitle("");
     setContent("");
     setMood("");
-    setTags("");
     setPublished(true);
     setTimeout(() => setPublished(false), 3000);
-  };
-
-  const handleAnalyze = () => {
-    if (!content.trim()) return;
-    onAnalyze({ title, content, mood });
   };
 
   return (
@@ -60,17 +47,6 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
           boxShadow: "0 2px 16px var(--shadow)",
         }}
       >
-        {/* Title */}
-        {/* <div className="px-6 pt-5 pb-0">
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Give this entry a title…"
-            className="w-full text-lg font-lora font-medium outline-none placeholder:italic"
-            style={{ color: "var(--ink)", background: "transparent" }}
-          />
-        </div> */}
 
         <div className="px-6 py-2">
           <div className="h-px" style={{ background: "var(--border)" }} />
@@ -95,38 +71,22 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
         >
           {/* Mood & ambience picker */}
           <div className="flex flex-col">
-          <div className="flex flex-wrap gap-1.5 flex-1">
-            {MOODS.map((m) => (
-              <button
-                key={m}
-                onClick={() => setMood(mood === m ? "" : m)}
-                className="px-2.5 py-1 rounded-full text-xs border transition-all"
-                style={
-                  mood === m
-                    ? { background: "var(--accent)", color: "white", borderColor: "var(--accent)" }
-                    : { background: "white", color: "var(--warm-gray)", borderColor: "var(--border)" }
-                }
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-           <div className="flex flex-wrap gap-1.5 flex-1">
-            {MOODS.map((m) => (
-              <button
-                key={m}
-                onClick={() => setMood(mood === m ? "" : m)}
-                className="px-2.5 py-1 rounded-full text-xs border transition-all"
-                style={
-                  mood === m
-                    ? { background: "var(--accent)", color: "white", borderColor: "var(--accent)" }
-                    : { background: "white", color: "var(--warm-gray)", borderColor: "var(--border)" }
-                }
-              >
-                {m}
-              </button>
-            ))}
-          </div>
+            <div className="flex flex-wrap gap-1.5 flex-1">
+              {MOODS.map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setMood(mood === m ? "" : m)}
+                  className="px-2.5 py-1 rounded-full text-xs border transition-all"
+                  style={
+                    mood === m
+                      ? { background: "var(--accent)", color: "white", borderColor: "var(--accent)" }
+                      : { background: "white", color: "var(--warm-gray)", borderColor: "var(--border)" }
+                  }
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Word count */}
@@ -152,25 +112,6 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
         </div>
       </div>
 
-      {/* Tags */}
-      {/* <div className="flex items-center gap-3">
-        <span className="text-sm" style={{ color: "var(--warm-gray)" }}>Tags:</span>
-        <input
-          type="text"
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
-          placeholder="gratitude, reflection, work…"
-          className="flex-1 text-sm px-3 py-1.5 rounded-full border outline-none"
-          style={{
-            background: "white",
-            borderColor: "var(--border)",
-            color: "var(--ink)",
-          }}
-          onFocus={(e) => (e.target.style.borderColor = "var(--accent)")}
-          onBlur={(e) => (e.target.style.borderColor = "var(--border)")}
-        />
-      </div> */}
-
       {/* Actions */}
       <div className="flex flex-col sm:flex-row gap-3">
         <button
@@ -184,18 +125,6 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
         >
           {isPublishing ? "Saving…" : published ? "✓ Saved!" : "Save Entry"}
         </button>
-        {/* <button
-          onClick={handleAnalyze}
-          disabled={!content.trim()}
-          className="flex-1 py-3 rounded-xl text-sm font-semibold transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50 border"
-          style={{
-            background: "var(--accent-muted)",
-            borderColor: "var(--accent-light)",
-            color: "var(--accent)",
-          }}
-        >
-          ✨ Analyze Entry
-        </button> */}
       </div>
 
       {publishError && (

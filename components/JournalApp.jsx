@@ -49,9 +49,9 @@ export default function JournalApp() {
   const handleAnalyze = async (entry) => {
     console.log(entry);
     try {
+      setActiveTab("analyze");
       const result = await analyze.mutateAsync(entry);
       setAnalyzeResult(result?.data);
-      setActiveTab("analyze");
     } catch (e) {
       console.error(e);
     }

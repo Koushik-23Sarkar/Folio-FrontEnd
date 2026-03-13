@@ -12,17 +12,21 @@ export default function AnalyzeTab({ result, isLoading, onAnalyze }) {
 
   return (
     <div className="animate-fade-up space-y-6">
+      {!result && !isLoading && (
       <div>
         <h2 className="font-lora text-2xl font-medium" style={{ color: "var(--ink)" }}>
           Analyze Entry
         </h2>
         <p className="text-sm mt-0.5" style={{ color: "var(--warm-gray)" }}>
-          Paste or write text to get an emotional & thematic analysis.
+          1. Go to the Entries tab.<br/>
+          2. Browse your saved journal entries.<br/>
+          3. Click on any entry you want to analyze.
         </p>
       </div>
+      )}
 
       {/* Input area */}
-      {!result && !isLoading && (
+      {/* {!result && !isLoading && (
         <div
           className="rounded-2xl border overflow-hidden"
           style={{ background: "white", borderColor: "var(--border)" }}
@@ -49,7 +53,7 @@ export default function AnalyzeTab({ result, isLoading, onAnalyze }) {
             </button>
           </div>
         </div>
-      )}
+      )} */}
 
       {/* Loading state */}
       {isLoading && (
