@@ -32,6 +32,7 @@ export default function JournalApp() {
   const user = userRes?.data;
 
   const { data: journalsRes, isLoading: journalsLoading } = useJournals();
+  console.log("journalRes: ", journalsRes);
   const journals = journalsRes?.data || [];
 
   const publish = usePublishJournal();
