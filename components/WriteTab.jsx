@@ -3,7 +3,8 @@
 
 import { useState } from "react";
 
-const MOODS = ["😊 Happy", "😔 Sad", "😰 Anxious", "😌 Calm", "😤 Angry", "😐 Neutral"];
+const MOODS = ["forest", "ocean", "mountain", "other"];
+const AMBIENCE = ["😊 Happy", "😔 Sad", "😰 Anxious", "😌 Calm", "😤 Angry", "😐 Neutral"];
 const WORD_GOAL = 200;
 
 export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishError, publishSuccess }) {
@@ -19,10 +20,11 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
   const handlePublish = () => {
     if (!content.trim()) return;
     onPublish({
-      title: title || "Untitled Entry",
-      content,
-      mood: mood.split(" ")[1]?.toLowerCase() || "",
-      tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+      // title: title || "Untitled Entry",
+      text: content,
+      ambience: mood.split(" ")[1]?.toLowerCase() || "",
+      // mood: mood.split(" ")[1]?.toLowerCase() || "",
+      // tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
     });
     setTitle("");
     setContent("");
@@ -88,10 +90,11 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
 
         {/* Footer bar */}
         <div
-          className="px-6 py-4 border-t flex flex-col sm:flex-row sm:items-center gap-3"
+          className="px-6 py-4 border-t flex flex-col justify-between sm:flex-row sm:items-center gap-3"
           style={{ borderColor: "var(--border)", background: "var(--paper)" }}
         >
-          {/* Mood picker */}
+          {/* Mood & ambience picker */}
+          <div className="flex flex-col">
           <div className="flex flex-wrap gap-1.5 flex-1">
             {MOODS.map((m) => (
               <button
@@ -107,6 +110,23 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
                 {m}
               </button>
             ))}
+          </div>
+           <div className="flex flex-wrap gap-1.5 flex-1">
+            {MOODS.map((m) => (
+              <button
+                key={m}
+                onClick={() => setMood(mood === m ? "" : m)}
+                className="px-2.5 py-1 rounded-full text-xs border transition-all"
+                style={
+                  mood === m
+                    ? { background: "var(--accent)", color: "white", borderColor: "var(--accent)" }
+                    : { background: "white", color: "var(--warm-gray)", borderColor: "var(--border)" }
+                }
+              >
+                {m}
+              </button>
+            ))}
+          </div>
           </div>
 
           {/* Word count */}
@@ -164,7 +184,7 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
         >
           {isPublishing ? "Saving…" : published ? "✓ Saved!" : "Save Entry"}
         </button>
-        <button
+        {/* <button
           onClick={handleAnalyze}
           disabled={!content.trim()}
           className="flex-1 py-3 rounded-xl text-sm font-semibold transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50 border"
@@ -175,7 +195,7 @@ export default function WriteTab({ onPublish, onAnalyze, isPublishing, publishEr
           }}
         >
           ✨ Analyze Entry
-        </button>
+        </button> */}
       </div>
 
       {publishError && (

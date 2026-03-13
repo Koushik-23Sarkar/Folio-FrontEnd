@@ -30,13 +30,13 @@ export default function EntriesTab({ journals, isLoading, onDelete, onAnalyze })
   const [expanded, setExpanded] = useState(null);
   const [search, setSearch] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(null);
-
-  const filtered = journals.filter((j) => {
+  console.log("journals: ",journals);
+  const filtered = journals.journals.filter((j) => {
     const q = search.toLowerCase();
     return (
-      j.title?.toLowerCase().includes(q) ||
-      j.content?.toLowerCase().includes(q) ||
-      j.mood?.toLowerCase().includes(q)
+      // j.title?.toLowerCase().includes(q) ||
+      j.text?.toLowerCase().includes(q) ||
+      j.ambience?.toLowerCase().includes(q)
     );
   });
 
@@ -113,7 +113,7 @@ export default function EntriesTab({ journals, isLoading, onDelete, onAnalyze })
                       className="font-lora font-medium text-base truncate"
                       style={{ color: "var(--ink)" }}
                     >
-                      {journal.title || "Untitled Entry"}
+                      {journal.text || "Untitled Entry"}
                     </h3>
                     {journal.mood && (
                       <span
@@ -184,7 +184,7 @@ export default function EntriesTab({ journals, isLoading, onDelete, onAnalyze })
 
                   <div className="flex gap-2 mt-4">
                     <button
-                      onClick={() => onAnalyze({ content: journal.content, title: journal.title })}
+                      onClick={() => onAnalyze({ text: journal.text, journalId: journal._id })}
                       className="text-xs px-3 py-1.5 rounded-full border font-medium transition-all hover:shadow-sm"
                       style={{
                         background: "var(--accent-muted)",

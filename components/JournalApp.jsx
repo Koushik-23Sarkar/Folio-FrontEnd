@@ -40,14 +40,16 @@ export default function JournalApp() {
   const logout = useLogout();
 
   const { data: insightsRes, isLoading: insightsLoading } = useInsights(user?._id);
-  const insights = insightsRes?.data;
+  console.log("insightRes: ", insightsRes);
+  const insights = insightsRes;
 
   if (userLoading) return <LoadingScreen />;
   if (!user) return <AuthPage />;
 
   const handleAnalyze = async (entry) => {
+    console.log(entry);
     try {
-      const result = await analyze.mutateAsync({ content: entry });
+      const result = await analyze.mutateAsync(entry);
       setAnalyzeResult(result?.data);
       setActiveTab("analyze");
     } catch (e) {

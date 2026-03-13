@@ -4,7 +4,36 @@ function SkeletonBlock({ h = "h-24" }) {
   return <div className={`animate-shimmer rounded-2xl ${h}`} />;
 }
 
+const ambienceEmoji = (ambience) => {
+  if (!ambience) return "🌿";
+  const a = ambience.toLowerCase();
+  if (a.includes("forest")) return "🌲";
+  if (a.includes("ocean") || a.includes("sea") || a.includes("beach")) return "🌊";
+  if (a.includes("city") || a.includes("urban")) return "🏙️";
+  if (a.includes("mountain")) return "⛰️";
+  if (a.includes("rain")) return "🌧️";
+  if (a.includes("cafe") || a.includes("coffee")) return "☕";
+  if (a.includes("night")) return "🌙";
+  if (a.includes("sunrise") || a.includes("morning")) return "🌅";
+  return "🌿";
+};
+
+const emotionEmoji = (emotion) => {
+  if (!emotion) return "💭";
+  const e = emotion.toLowerCase();
+  if (e.includes("happy") || e.includes("joy") || e.includes("happiness")) return "😊";
+  if (e.includes("sad") || e.includes("grief")) return "😔";
+  if (e.includes("calm") || e.includes("peace")) return "😌";
+  if (e.includes("anxious") || e.includes("anxiety") || e.includes("worry")) return "😰";
+  if (e.includes("angry") || e.includes("anger")) return "😤";
+  if (e.includes("excited") || e.includes("excitement")) return "🤩";
+  if (e.includes("grateful") || e.includes("gratitude")) return "🙏";
+  if (e.includes("love")) return "❤️";
+  return "💭";
+};
+
 export default function InsightsTab({ insights, isLoading }) {
+    console.log("insights: ", insights);
   if (isLoading) {
     return (
       <div className="animate-fade-up space-y-4">
@@ -48,7 +77,12 @@ export default function InsightsTab({ insights, isLoading }) {
   }
 
   const {
+    // New shape
     totalEntries,
+    topEmotion,
+    mostUsedAmbience,
+    recentKeywords,
+    // Legacy shape (kept for backwards compat)
     currentStreak,
     longestStreak,
     averageMood,
@@ -71,7 +105,7 @@ export default function InsightsTab({ insights, isLoading }) {
         </p>
       </div>
 
-      {/* Summary */}
+      {/* Summary (legacy) */}
       {summary && (
         <div
           className="rounded-2xl border p-5"
@@ -89,14 +123,81 @@ export default function InsightsTab({ insights, isLoading }) {
         </div>
       )}
 
-      {/* Stats row */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <StatCard label="Total Entries" value={totalEntries ?? "—"} emoji="📚" />
-        <StatCard label="Current Streak" value={currentStreak ? `${currentStreak}d` : "—"} emoji="🔥" />
-        <StatCard label="Longest Streak" value={longestStreak ? `${longestStreak}d` : "—"} emoji="🏆" />
+      {/* Stats row — shows totalEntries + streaks if available */}
+      <div className={`grid gap-3 ${(currentStreak || longestStreak) ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1"}`}>
+        {totalEntries != null && (
+          <StatCard label="Total Entries" value={totalEntries} emoji="📚" />
+        )}
+        {currentStreak != null && (
+          <StatCard label="Current Streak" value={`${currentStreak}d`} emoji="🔥" />
+        )}
+        {longestStreak != null && (
+          <StatCard label="Longest Streak" value={`${longestStreak}d`} emoji="🏆" />
+        )}
       </div>
 
-      {/* Mood & trend */}
+      {/* Top Emotion + Most Used Ambience (new shape) */}
+      {(topEmotion || mostUsedAmbience) && (
+        <div className="grid grid-cols-2 gap-3">
+          {topEmotion && (
+            <div
+              className="rounded-2xl border p-4"
+              style={{ background: "white", borderColor: "var(--border)" }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--warm-gray)" }}>
+                Top Emotion
+              </p>
+              <p className="text-2xl mt-2">{emotionEmoji(topEmotion)}</p>
+              <p className="text-sm font-medium capitalize mt-1" style={{ color: "var(--ink)" }}>
+                {topEmotion}
+              </p>
+            </div>
+          )}
+          {mostUsedAmbience && (
+            <div
+              className="rounded-2xl border p-4"
+              style={{ background: "white", borderColor: "var(--border)" }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--warm-gray)" }}>
+                Fav. Ambience
+              </p>
+              <p className="text-2xl mt-2">{ambienceEmoji(mostUsedAmbience)}</p>
+              <p className="text-sm font-medium capitalize mt-1" style={{ color: "var(--ink)" }}>
+                {mostUsedAmbience}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Recent Keywords (new shape) */}
+      {recentKeywords?.length > 0 && (
+        <div
+          className="rounded-2xl border p-5"
+          style={{ background: "white", borderColor: "var(--border)" }}
+        >
+          <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--warm-gray)" }}>
+            🔑 Recent Keywords
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {recentKeywords.map((kw, i) => (
+              <span
+                key={i}
+                className="px-3 py-1.5 rounded-full text-sm border"
+                style={{
+                  background: "var(--cream)",
+                  borderColor: "var(--border)",
+                  color: "var(--ink)",
+                }}
+              >
+                {kw}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Legacy: Mood & trend */}
       {(averageMood || moodTrend) && (
         <div className="grid grid-cols-2 gap-3">
           {averageMood && (
@@ -130,7 +231,7 @@ export default function InsightsTab({ insights, isLoading }) {
         </div>
       )}
 
-      {/* Emotions */}
+      {/* Legacy: Dominant Emotions */}
       {dominantEmotions?.length > 0 && (
         <div
           className="rounded-2xl border p-5"
@@ -153,7 +254,7 @@ export default function InsightsTab({ insights, isLoading }) {
         </div>
       )}
 
-      {/* Themes */}
+      {/* Legacy: Common Themes */}
       {commonThemes?.length > 0 && (
         <div
           className="rounded-2xl border p-5"
@@ -180,7 +281,7 @@ export default function InsightsTab({ insights, isLoading }) {
         </div>
       )}
 
-      {/* Weekly activity */}
+      {/* Legacy: Weekly activity */}
       {weeklyActivity && (
         <div
           className="rounded-2xl border p-5"
@@ -214,7 +315,7 @@ export default function InsightsTab({ insights, isLoading }) {
         </div>
       )}
 
-      {/* Growth areas */}
+      {/* Legacy: Growth areas */}
       {growthAreas?.length > 0 && (
         <div
           className="rounded-2xl border p-5"
